@@ -58,7 +58,7 @@ class MainActivity : ComponentActivity() {
                 ViewGroup.LayoutParams.MATCH_PARENT,
             )
             // HTML 이 그려지기 전까지 로고 화면의 바탕색을 보여 흰 화면 번쩍임을 막는다.
-            setBackgroundColor(getColor(R.color.felt))
+            setBackgroundColor(getColor(R.color.opening))
             overScrollMode = WebView.OVER_SCROLL_NEVER
             isVerticalScrollBarEnabled = false
             isHorizontalScrollBarEnabled = false

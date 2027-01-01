@@ -97,7 +97,7 @@ class Page {
   /** 첫 화면에서 시작을 눌러 판으로 간다. edit: 판을 시작한 뒤 저장을 고쳐 다시 연다. */
   async play(opts, edit) {
     await this.start(opts); await this.key('Enter'); await sleep(200);
-    if (edit) await this.reopen(edit);
+    if (edit) { await this.reopen(edit); await this.key('Enter'); await sleep(200); } // 켜면 첫 화면이라 이어 하기를 누른다
   }
   /** 짝이 가장 많이 사라지는 칸을 눌러 지운다. 자리는 ImageMatchWeb 의 Layout.ts 와 같은 셈이다. */
   async match(last = false) {

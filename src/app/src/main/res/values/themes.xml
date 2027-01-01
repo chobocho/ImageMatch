@@ -2,7 +2,7 @@
 <resources>
     <!-- AppCompat 없이 플랫폼 테마만 쓴다. windowBackground 를 로고 화면의 바탕색으로 두어 읽는 동안의 흰 번쩍임을 없앤다. -->
     <style name="Theme.ImageMatch" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">@color/felt</item>
+        <item name="android:windowBackground">@color/opening</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
     </style>
