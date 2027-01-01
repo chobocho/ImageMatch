@@ -19,8 +19,13 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 // 휴대폰은 360×640 을 세 배로(1080×1920), 태블릿은 1280×720 을 두 배로(2560×1440). 플레이는 태블릿에 16:9 와 9:16 만 받는다.
 const PHONE = [360, 640, 3], PHONE_WIDE = [640, 360, 3], TAB = [1280, 720, 2], TAB_TALL = [720, 1280, 2];
 
-/** 게임보다 먼저 돈다: 앱 안인 척하고, 난수를 고정하고(언제 찍어도 같은 판), 누른 뒤의 정한 순간에 연출의 시계를 멈출 수 있게 한다. */
-const before = () => {
+/** 오늘의 퍼즐은 이날의 것을 찍는다: 사람의 사진이나 이름이 없고 돌과 얼음이 함께 있는 날이다. */
+const DAY = '2027-07-15';
+
+/** 게임보다 먼저 돈다: 앱 안인 척하고, 날짜와 난수를 고정하고(언제 찍어도 같은 판), 누른 뒤의 정한 순간에 연출의 시계를 멈출 수 있게 한다. */
+const before = (day) => {
+  const Real = Date;
+  window.Date = class extends Real { constructor(...a) { super(...(a.length ? a : [`${day}T12:00:00`])); } };
   window.ImageMatchApp = { postMessage() {} };
   let n = 20270101 + Number(location.search.slice(1));
   Math.random = () => { n = (n + 0x6D2B79F5) | 0; let t = Math.imul(n ^ (n >>> 15), 1 | n); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -41,6 +46,10 @@ const hidePrivate = board => {
   return board.map(r => r.map(t => { if (!PRIVATE.has(t)) return t; if (!to.has(t)) to.set(t, free.pop()); return to.get(t); }));
 };
 
+/** 지나온 스테이지의 별과, 어제까지 엿새를 이어 이긴 오늘의 퍼즐. */
+const yesterday = new Date(Date.parse(DAY) - 864e5).toISOString().slice(0, 10);
+const RECORDS = { stars: '0' + '3332333323332333333233323333233323332333323233322'.slice(0, 47), daily: { last: yesterday, stars: 3, streak: 6, best: 9, days: 21 } };
+
 class Page {
   static async open(port, base, [w, h, scale]) {
     const p = new Page(), t = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT' })).json();
@@ -52,7 +61,7 @@ class Page {
       if (m.method === 'Runtime.exceptionThrown') p.errors.push(m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text);
     };
     await p.send('Runtime.enable'); await p.send('Page.enable');
-    await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `(${before})()` });
+    await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `(${before})('${DAY}')` });
     await p.send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: scale, mobile: true });
     await p.send('Emulation.setTouchEmulationEnabled', { enabled: true });
     return p;
@@ -73,8 +82,8 @@ class Page {
   async start({ who = 'bohee', stage = 27, score = 48250, hint = 7, seed = 1 } = {}) {
     this.seed = seed;
     await this.go('/blank');
-    await this.js(db('readwrite', `(s.clear(), s.put({ id: 'characters', value: { picked: '${who}', added: [] } }), null)`));
-    await this.go(`/game?${seed}#legacy=132400,41,${stage},${score},${hint}`);
+    await this.js(db('readwrite', `(s.clear(), s.put({ id: 'characters', value: { picked: '${who}', added: [] } }), s.put({ id: 'records', value: ${JSON.stringify(RECORDS)} }), null)`));
+    await this.go(`/game?${seed}#legacy=132400,48,${stage},${score},${hint}`);
     await this.reopen(g => { g.board.board = hidePrivate(g.board.board); });
   }
   /** 저장된 판을 고쳐 다시 연다. */
@@ -89,10 +98,10 @@ class Page {
   }
   /** 짝이 가장 많이 사라지는 칸을 눌러 지운다. 자리는 ImageMatchWeb 의 Layout.ts 와 같은 셈이다. */
   async match(last = false) {
-    const B = (await this.saved()).gameState.board.board, { w, h } = this;
+    const { board: B, ice } = (await this.saved()).gameState.board, { w, h } = this, frozen = new Set(ice.map(String));
     let best = null;
-    for (let y = 0; y < 12; y++) for (let x = 0; x < 8; x++) if (!B[y][x]) {
-      const seen = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => { let i = x + dx, j = y + dy; while (B[j]?.[i] === 0) { i += dx; j += dy; } return B[j]?.[i]; }).filter(Boolean);
+    for (let y = 0; y < 12; y++) for (let x = 0; x < 8; x++) if (!B[y][x] && !frozen.has(`${x},${y}`)) {
+      const seen = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => { let i = x + dx, j = y + dy; while (B[j]?.[i] === 0) { i += dx; j += dy; } return B[j]?.[i]; }).filter(t => t && t !== 200); // 200 은 돌
       const k = seen.filter((t, i) => seen.indexOf(t) !== i).length, mid = -Math.hypot(x - 3.5, y - 5); // 마지막 것은 글이 잘 보이게 가운데에서 가까운 칸
       const good = last ? mid + k : k * 100 + mid;
       if (k && (!best || good > best.good)) best = { x, y, good };
@@ -106,25 +115,25 @@ class Page {
   async combo(n) { for (let i = 1; i < n; i++) { await this.match(); await sleep(620); } await this.js('stopAfterTap(400)'); await this.match(true); await sleep(700); }
 }
 
-// 도움말의 차례에서 첫 쪽으로
-const HELP_PAGE = ['Enter'];
+/** 글쇠로 단추를 고른다. 첫 글쇠는 커서를 보이기만 하고, 다 고른 뒤에는 커서를 감춘다. */
+const choose = async (p, ...keys) => { await p.key('ArrowDown', ...keys, 'Enter'); await sleep(500); await p.tap(p.w / 2, 1); await sleep(200); };
 const scene = {
-  combo: async p => { await p.play({ who: 'bohee', seed: 6 }); await p.combo(4); },
-  logo: async p => { await p.start({ who: 'jihee' }); },
-  characters: async p => { await p.start({ who: 'jia' }); await p.key('ArrowDown', 'ArrowDown', 'Enter'); await sleep(600); },
-  hint: async p => { await p.play({ who: 'seunghwa', stage: 33, score: 71900, hint: 9, seed: 5 }); await p.key('KeyH'); await sleep(300); },
-  hurry: async p => { await p.play({ who: 'younghee', stage: 38, score: 96300, hint: 2, seed: 9 }, g => { g.gameInfo.time = 7; }); await sleep(3200); },
+  combo: async p => { await p.play({ who: 'bohee', stage: 18 }); await p.combo(4); },
+  logo: async p => { await p.start({ who: 'jihee', stage: 27 }); },
+  stages: async p => { await p.start({ who: 'jihee', stage: 36 }); await choose(p, 'ArrowDown', 'ArrowRight'); await choose(p, 'ArrowLeft'); },
+  obstacles: async p => { await p.play({ who: 'seunghwa', stage: 47, score: 71900, hint: 9 }); await p.combo(3); },
+  daily: async p => { await p.start({ who: 'younghee' }); await p.key('ArrowDown', 'ArrowDown', 'Enter'); await sleep(300); await p.key('Enter'); await sleep(300); await p.key('KeyH'); await p.tap(1, 1); await sleep(300); },
   // 마지막 한 짝만 남겨 두고, 실제로 눌러 끝낸다
   clear: async p => {
-    await p.play({ who: 'dongsu', stage: 27, score: 51800 }, g => { const b = g.board, t = b.board.flat().find(Boolean); b.board = b.board.map(r => r.map(() => 0)); b.board[5][2] = b.board[5][5] = t; b.blockCount = 2; });
+    await p.play({ who: 'dongsu', stage: 47, score: 51800 }, g => { const b = g.board; b.board = b.board.map(r => r.map(() => 0)); b.board[5][2] = b.board[5][5] = 61; b.ice = []; b.blockCount = 2; });
     await p.match(); await sleep(1500);
   },
-  help: async p => { await p.start(); await p.key('F1'); await sleep(900); await p.tap(p.w / 2, 1); await p.key(...HELP_PAGE); await sleep(500); },
-  turned: async p => { await p.play({ who: 'chaewon', stage: 19, score: 30440, seed: 12 }); await p.combo(3); },
+  characters: async p => { await p.start({ who: 'jia' }); await choose(p, 'ArrowDown', 'ArrowDown'); },
+  turned: async p => { await p.play({ who: 'chaewon', stage: 26, score: 30440 }); await p.combo(3); },
 };
 const SHOTS = [
-  ['01_combo', 'combo'], ['02_logo', 'logo'], ['03_characters', 'characters'], ['04_hint', 'hint'],
-  ['05_hurry', 'hurry'], ['06_clear', 'clear'], ['07_help', 'help'], ['08_turned', 'turned'],
+  ['01_combo', 'combo'], ['02_logo', 'logo'], ['03_stages', 'stages'], ['04_obstacles', 'obstacles'],
+  ['05_daily', 'daily'], ['06_clear', 'clear'], ['07_characters', 'characters'], ['08_turned', 'turned'],
 ].flatMap(([name, s]) => [
   [`phone_${name}`, s, name.startsWith('08') ? PHONE_WIDE : PHONE], [`tablet_${name}`, s, name.startsWith('08') ? TAB_TALL : TAB],
 ]).filter(([n]) => !only.length || only.some(o => n.includes(o)));
