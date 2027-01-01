@@ -12,3 +12,10 @@
 /captures
 .externalNativeBuild
 .cxx
+.kotlin/
+# 서명 키는 절대 커밋하지 않는다
+*.jks
+*.keystore
+keystore.properties
+# GitHub 에서 받은 ImageMatchWeb 의 사본 (sync_html.sh)
+.imagematchweb/

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ImageMatch 작업 이력</title>
+<style>
+body{font-family:system-ui,sans-serif;line-height:1.6;max-width:860px;margin:0 auto;padding:24px;color:#222;background:#fff}
+h1{font-size:1.5rem}h2{font-size:1.15rem;margin-top:2rem;border-bottom:1px solid #ccc}
+code{background:#f0f0f4;padding:0 4px;border-radius:3px}
+</style>
+</head>
+<body>
+<h1>ImageMatch(안드로이드) 작업 이력</h1>
+<p>최신 작업이 위에 온다.</p>
+
+<h2>2027-01-01 · 스토어 그림과 문구</h2>
+<ul>
+<li><code>store/</code> 에 새 아이콘, 그래픽 이미지, 휴대전화와 태블릿 스크린샷 8장씩, 한국어와 영어 문구를 넣었다.</li>
+<li>스크린샷은 <code>src/tools/make_store_shots.mjs</code> 가 앱에 들어가는 게임을 크롬에서 띄워 찍는다. 사람의 사진과 이름이 있는 타일은 홍보 이미지에 나오지 않게 했다.</li>
+</ul>
+
+<h2>2027-01-01 · 웹 게임을 감싸는 앱으로 바꿈 (2.0.0)</h2>
+<ul>
+<li>Java 로 만든 게임을 걷어내고, ImageMatchWeb 을 WebView 로 띄우는 앱으로 바꿨다. 구조는 onecard_apk 를 따른다.</li>
+<li>빌드 스크립트를 Kotlin DSL 로 옮겼다(Gradle 9.9.3, AGP 9.5.3, targetSdk 37). 빌드할 때마다 <code>sync_html.sh</code> 가 GitHub 의 ImageMatchWeb 을 받아 빌드해 넣는다. 실패하면 빌드를 멈춘다.</li>
+<li>스토어의 앱 이름(<code>com.chobocho.ColorMatch</code>)과 versionCode(32 다음)를 이어 간다. 표시 버전은 2.0.0 부터 새로 센다.</li>
+<li>옛 앱의 최고 점수와 하던 스테이지를 게임에 넘긴다. 옛 저장은 지우지 않는다.</li>
+<li>새 아이콘, 전체 화면, 회전해도 이어지는 판, 뒤로 가기(한 단계씩 닫고 마지막에 종료를 묻는다), 캐릭터 사진 고르기를 넣었다. 인터넷 권한은 없다.</li>
+<li>갤럭시 S25 Ultra 와 탭 S8 에서 확인: 설치, 옛 기록 이어받기(시험용 값), 터치로 한 판 깨기, 뒤로 가기와 종료, 다시 켰을 때의 저장. 기기의 사진 선택기로 캐릭터를 더하는 것과 기기를 돌리는 것은 아직 확인하지 않았다.</li>
+</ul>
+</body>
+</html>
