@@ -28,7 +28,7 @@ JDK 17 이상, Android SDK 37, Node.js, git(윈도우는 Git for Windows)이 필
 
 ## 구조
 
-- `src/app/src/main/kotlin/.../MainActivity.kt`: 화면 하나. 뒤로 가기, 종료, 사진 고르기, 옛 앱의 기록 넘기기
+- `src/app/src/main/kotlin/.../MainActivity.kt`: 화면 하나. 뒤로 가기, 종료, 옛 앱의 기록 넘기기
 - `src/sync_html.sh`: 게임을 받아 빌드한다
 - `src/tools/make_store_shots.mjs`: 스토어의 스크린샷을 찍는다
 - `store/`: 플레이 콘솔에 올릴 그림과 문구

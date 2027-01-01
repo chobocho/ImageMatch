@@ -4,19 +4,15 @@ import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.ApplicationInfo
-import android.net.Uri
 import android.os.Bundle
 import android.view.ViewGroup
 import android.view.WindowManager
-import android.webkit.ValueCallback
-import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -26,7 +22,7 @@ import androidx.webkit.WebViewFeature
 
 /**
  * ImageMatch 웹 게임(assets/imagematch.html, 단일 파일)을 전체 화면 WebView 로 감싸는 유일한 화면.
- * 구조는 onecard_apk 의 MainActivity 를, 사진 고르기는 gostop_apk 의 것을 따른다.
+ * 구조는 onecard_apk 의 MainActivity 를 따른다.
  *
  * 설계 요점
  *  - 에셋은 file:// 이 아니라 https://appassets.androidplatform.net/ 출처로 제공한다: IndexedDB(기록·캐릭터)가 안정적이다.
@@ -39,14 +35,6 @@ import androidx.webkit.WebViewFeature
 class MainActivity : ComponentActivity() {
 
     private lateinit var webView: WebView
-
-    /** 캐릭터 사진을 기다리는 <input type=file>. 사진 선택기가 떠 있는 동안에만 있다. */
-    private var fileCallback: ValueCallback<Array<Uri>>? = null
-    private val pickPicture = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
-        // 고르지 않고 닫아도(null) 반드시 답해야 한다. 답하지 않으면 그 입력란이 다시는 열리지 않는다.
-        fileCallback?.onReceiveValue(if (uri != null) arrayOf(uri) else null)
-        fileCallback = null
-    }
 
     @SuppressLint("SetJavaScriptEnabled") // 로드 대상이 APK 에 내장된 우리 HTML 뿐이라 안전하다.
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -69,8 +57,8 @@ class MainActivity : ComponentActivity() {
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT,
             )
-            // HTML 이 그려지기 전까지 게임의 바탕색을 보여 흰 화면 번쩍임을 막는다.
-            setBackgroundColor(getColor(R.color.felt_deep))
+            // HTML 이 그려지기 전까지 로고 화면의 바탕색을 보여 흰 화면 번쩍임을 막는다.
+            setBackgroundColor(getColor(R.color.felt))
             overScrollMode = WebView.OVER_SCROLL_NEVER
             isVerticalScrollBarEnabled = false
             isHorizontalScrollBarEnabled = false
@@ -81,7 +69,6 @@ class MainActivity : ComponentActivity() {
                 domStorageEnabled = true
                 mediaPlaybackRequiresUserGesture = false  // 효과음(WebAudio) 즉시 재생
                 // 에셋은 AssetLoader 로만 제공하므로 파일/콘텐츠 직접 접근은 모두 끈다.
-                // (고른 사진은 이 설정과 상관없이 <input type=file> 로 넘어간다)
                 allowFileAccess = false
                 allowContentAccess = false
                 setSupportZoom(false)
@@ -91,7 +78,6 @@ class MainActivity : ComponentActivity() {
             }
 
             webViewClient = GameWebViewClient(assetLoader)
-            webChromeClient = GameChromeClient()
         }
         setContentView(webView)
 
@@ -167,7 +153,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        // 알림창·사진 선택기를 다녀오면 시스템 바가 다시 나타나므로 포커스를 얻을 때마다 숨긴다.
+        // 알림창을 다녀오면 시스템 바가 다시 나타나므로 포커스를 얻을 때마다 숨긴다.
         if (hasFocus) hideSystemBars()
     }
 
@@ -210,25 +196,6 @@ class MainActivity : ComponentActivity() {
                 startActivity(Intent(Intent.ACTION_VIEW, request.url))
             } catch (_: ActivityNotFoundException) {
                 // 처리할 앱이 없으면 조용히 무시한다.
-            }
-            return true
-        }
-    }
-
-    /** 캐릭터 사진의 <input type=file>. WebView 는 스스로 선택기를 띄우지 않는다. 권한은 필요 없다. */
-    private inner class GameChromeClient : WebChromeClient() {
-        override fun onShowFileChooser(
-            view: WebView,
-            callback: ValueCallback<Array<Uri>>,
-            params: FileChooserParams,
-        ): Boolean {
-            fileCallback?.onReceiveValue(null) // 앞선 요청이 남아 있으면 취소로 닫는다
-            fileCallback = callback
-            try {
-                pickPicture.launch("image/*")
-            } catch (_: ActivityNotFoundException) {
-                fileCallback = null
-                callback.onReceiveValue(null)
             }
             return true
         }

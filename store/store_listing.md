@@ -42,7 +42,6 @@ Chobocho's ImageMatch
 
 ■ 내 캐릭터
 · 열 명 가운데 마음에 드는 캐릭터를 고릅니다. 맞히면 웃고, 틀리면 슬퍼합니다.
-· 사진과 이름을 넣어 내 캐릭터를 여섯 명까지 더할 수 있습니다. 사진은 기기에만 저장됩니다.
 
 ■ 편하게
 · 세로로도 가로로도, 태블릿에서도 화면에 맞게 보입니다.
@@ -94,7 +93,6 @@ Tap an empty cell, and the matching pictures it meets first in each direction di
 
 ■ Your own character
 · Choose from ten characters who smile when you match and frown when you miss.
-· Add up to six of your own with a photo and a name. Photos stay on your device.
 
 ■ Play your way
 · Portrait, landscape and tablets
@@ -112,5 +110,6 @@ Tap an empty cell, and the matching pictures it meets first in each direction di
 
 - [x] 그래픽(아이콘, 그래픽 이미지, 휴대전화와 태블릿 스크린샷)과 문구를 바꾼다 (2027-01-01 검토에 보냄)
 - [x] 업로드 키로 서명한 AAB 를 올린다 (2.0.0_G11.3, versionCode 33 공개됨)
-- [ ] 데이터 보안: 이 앱은 아무것도 보내지 않는다(인터넷 권한이 없고, 캐릭터 사진도 기기에만 저장한다)
+- [ ] 데이터 보안: 이 앱은 아무것도 보내지 않는다(인터넷 권한이 없다)
+- [ ] 게임 1.2.2 부터 캐릭터를 사진으로 더할 수 없다. 콘솔의 한국어와 영어 자세한 설명에는 그 줄이 아직 있으니 지우고, 02(첫 화면)와 07(캐릭터) 스크린샷을 바꾼다
 - [x] AI 로 만든 그림: 아이콘과 그래픽 이미지, 스크린샷 모두에 라벨을 붙였다

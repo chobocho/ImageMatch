@@ -72,7 +72,10 @@ class Page {
     if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text);
     return r.result.value;
   }
-  async go(to) { await this.send('Page.navigate', { url: this.base + to }); await sleep(1500); }
+  async go(to) {
+    await this.send('Page.navigate', { url: this.base + to }); await sleep(1500);
+    if (to.startsWith('/game')) { await this.key('Escape'); await sleep(600); } // 켤 때의 로고를 넘긴다
+  }
   async tap(x, y) { await this.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] }); await this.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); }
   async key(...codes) { for (const c of codes) { await this.js(`window.dispatchEvent(new KeyboardEvent('keydown', { code: '${c}' }))`); await sleep(120); } }
   /** 지금 판을 저장하게 하고 읽는다. */
